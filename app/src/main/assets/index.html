@@ -62,7 +62,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
 
 header{position:relative;width:100%;max-width:440px;display:flex;align-items:center;justify-content:center;min-height:36px}
-.brand{min-width:0;text-align:center}
+.brand{min-width:0;width:100%;text-align:center;overflow:hidden}
 .brand .n{font-size:clamp(11px,3.3vw,16px);letter-spacing:.1em;color:var(--ink);white-space:nowrap}
 .knob{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--line2);color:var(--txt);display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,#5a5a5e,#2a2a2c 70%);box-shadow:0 3px 8px rgba(0,0,0,.5);transition:transform .12s ease-out}
@@ -178,7 +178,11 @@ body.has-upd .status{visibility:hidden}
   #app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto auto;
     grid-template-areas:"cover head" "cover vfd" "cover gap" "cover ctl" "cover vol" "cover status";
     column-gap:4vw;row-gap:2.4vh;align-items:start;padding:4.5vh 5vw}
-  header{grid-area:head;max-width:none}
+  header{grid-area:head;max-width:none;justify-content:flex-start}
+  .brand{text-align:left}
+  /* En el auto y la TV no hay a quién compartir: se oculta y quedan 2 teclas amplias */
+  #bShare{display:none}
+  .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
   .stage{grid-area:cover;width:auto;height:calc(100vh - 9vh);max-width:46vw;align-self:center}
   .vfd{grid-area:vfd;max-width:none}
   .controls{grid-area:ctl;max-width:none}
@@ -460,6 +464,19 @@ body.has-upd .status{visibility:hidden}
       return r.width > 0 && r.height > 0;
     });
   }
+  /* El título siempre cabe en su espacio (radios de auto con barra lateral fija) */
+  function fitBrand(){
+    var n = document.querySelector(".brand .n"); if (!n) return;
+    n.style.fontSize = "";
+    var box = n.parentNode.clientWidth, fs = parseFloat(getComputedStyle(n).fontSize);
+    if (!box) return;
+    while (n.getBoundingClientRect().width > box && fs > 9) { fs -= 0.5; n.style.fontSize = fs + "px"; }
+  }
+  window.addEventListener("resize", fitBrand);
+  window.addEventListener("orientationchange", function(){ setTimeout(fitBrand, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
+  fitBrand();
+
   var DIRS = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
   document.addEventListener("keydown", function(e){
     if (!started && (e.key === "Enter" || e.key === " ")) { p = 100; return; }
