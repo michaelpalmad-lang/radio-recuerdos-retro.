@@ -21,21 +21,38 @@ html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden;font
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 
-/* ========== Encendido (pantalla de carga) ========== */
-#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;
+/* ========== Encendido: deck de cassette ========== */
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2vh;
+  padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
   background:radial-gradient(ellipse at 50% 40%,#232326 0%,#141415 60%,#0c0c0d 100%);transition:opacity .6s ease}
 #intro.out{opacity:0;pointer-events:none}
 .ibrand{display:flex;flex-direction:column;align-items:center;gap:12px}
 .ibrand .n{font-size:clamp(13px,4.2vw,26px);letter-spacing:.12em;color:var(--ink);white-space:nowrap}
 .badge{font-size:11px;letter-spacing:.2em;color:#c4c2bc;border:1px solid var(--line2);border-radius:3px;padding:4px 6px}
-.ivfd{width:min(84vw,440px);background:var(--vfd);border:1px solid #2c2c2e;border-radius:6px;padding:18px 20px;box-shadow:inset 0 0 22px rgba(0,0,0,.85),0 12px 30px rgba(0,0,0,.5)}
-.ivfd .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:14px;color:var(--amber);opacity:.85}
-.ivfd .msg{margin-top:12px;font-family:var(--mono);font-size:clamp(18px,5vw,24px);color:var(--amber);text-shadow:0 0 4px rgba(255,181,71,.7);white-space:nowrap;overflow:hidden}
+.deck{width:min(88vw,380px)}
+.deck svg,.vus svg{display:block;width:100%;height:auto}
+.reel{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vus{width:min(88vw,380px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.needle{transform-box:view-box;transform-origin:90px 92px;animation:needle 1.6s ease-in-out infinite}
+.needle.r{animation-delay:.3s}
+@keyframes needle{0%,100%{transform:rotate(-38deg)}20%{transform:rotate(10deg)}45%{transform:rotate(-8deg)}70%{transform:rotate(24deg)}}
+.ivfd{width:min(88vw,380px);background:var(--vfd);border:1px solid #2c2c2e;border-radius:6px;padding:14px 18px;box-shadow:inset 0 0 22px rgba(0,0,0,.85)}
+.ivfd .msg{font-family:var(--mono);font-size:clamp(17px,5vw,22px);color:var(--amber);text-shadow:0 0 4px rgba(255,181,71,.7);white-space:nowrap;overflow:hidden}
 .ivfd .msg b{font-weight:normal;animation:blink 1s steps(1) infinite}
-.segs{margin-top:14px;height:14px;background:repeating-linear-gradient(90deg,var(--amber-dim) 0 9px,transparent 9px 12px)}
+.segs{margin-top:12px;height:12px;background:repeating-linear-gradient(90deg,var(--amber-dim) 0 9px,transparent 9px 12px)}
 .segs i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--amber) 0 9px,transparent 9px 12px);transition:width .2s steps(5)}
 .tap{font-size:11px;letter-spacing:.24em;color:var(--muted)}
 @keyframes blink{50%{opacity:0}}
+@media (orientation:landscape){
+  #intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brand brand" "deck vus" "deck vfd" "tap tap";
+    column-gap:4vw;row-gap:3vh;align-content:center;justify-items:center;padding:4vh 6vw}
+  .ibrand{grid-area:brand;flex-direction:row}
+  .deck{grid-area:deck;width:min(42vw,62vh);align-self:center}
+  .vus{grid-area:vus;width:min(40vw,56vh)}
+  .ivfd{grid-area:vfd;width:min(40vw,56vh)}
+  .tap{grid-area:tap}
+}
 
 /* ========== Reproductor ========== */
 #app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:2.2vh;
@@ -158,7 +175,6 @@ body.has-upd .status{visibility:hidden}
 
 /* ===== Pantallas horizontales (radios de auto, tablets, TV) ===== */
 @media (orientation:landscape){
-  #intro{flex-direction:column;gap:4vh}
   #app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto auto;
     grid-template-areas:"cover head" "cover vfd" "cover gap" "cover ctl" "cover vol" "cover status";
     column-gap:4vw;row-gap:2.4vh;align-items:start;padding:4.5vh 5vw}
@@ -180,17 +196,36 @@ body.has-upd .status{visibility:hidden}
 /* Televisores grandes: agranda textos y botones para verlos desde el sillón */
 @media (orientation:landscape) and (min-width:1400px){
   header,.vfd,.controls,.vol,.status{zoom:1.5}
+  #intro{zoom:1.5}
   .notif,.upd{zoom:1.4}
 }
 </style>
 </head>
 <body>
 
-<!-- ========== Encendido ========== -->
+<!-- ========== Encendido: deck de cassette ========== -->
 <section id="intro">
   <div class="ibrand"><span class="n">RADIO RECUERDOS RETRO</span><span class="badge">STEREO</span></div>
+  <div class="deck">
+    <svg viewBox="0 0 360 250" role="img" aria-label="Cassette girando">
+      <rect x="2" y="2" width="356" height="246" rx="10" fill="#1e1e20" stroke="#3a3a3d"/>
+      <rect x="22" y="22" width="316" height="206" rx="8" fill="#0d0d0e" stroke="#333336"/>
+      <rect x="44" y="40" width="272" height="170" rx="10" fill="#2b2b2e" stroke="#4a4a4d"/>
+      <rect x="58" y="52" width="244" height="40" rx="3" fill="#ecebe6"/>
+      <rect x="58" y="70" width="244" height="6" fill="#ffb547"/>
+      <text x="70" y="66" font-family="Share Tech Mono, Courier New, monospace" font-size="11" fill="#1b1b1d">LADO A</text>
+      <text x="290" y="88" text-anchor="end" font-family="Share Tech Mono, Courier New, monospace" font-size="10" fill="#1b1b1d">recuerdosretro.com</text>
+      <rect x="96" y="104" width="168" height="48" rx="24" fill="#0d0d0e"/>
+      <g class="reel"><circle cx="128" cy="128" r="18" fill="#ecebe6"/><path d="M128 114 L128 142 M114 128 L142 128 M118 118 L138 138 M138 118 L118 138" stroke="#2b2b2e" stroke-width="3"/><circle cx="128" cy="128" r="6" fill="#2b2b2e"/></g>
+      <g class="reel"><circle cx="232" cy="128" r="18" fill="#ecebe6"/><path d="M232 114 L232 142 M218 128 L246 128 M222 118 L242 138 M242 118 L222 138" stroke="#2b2b2e" stroke-width="3"/><circle cx="232" cy="128" r="6" fill="#2b2b2e"/></g>
+      <path d="M120 210 L132 180 L228 180 L240 210" fill="#1e1e20" stroke="#4a4a4d"/>
+    </svg>
+  </div>
+  <div class="vus" aria-hidden="true">
+    <svg viewBox="0 0 180 110"><rect x="1" y="1" width="178" height="108" rx="6" fill="#e8d9a8" stroke="#4a4a4d"/><path d="M28 70 A70 70 0 0 1 152 70" fill="none" stroke="#3b2418" stroke-width="1.5"/><path d="M124 52 A70 70 0 0 1 152 70" fill="none" stroke="#c8451b" stroke-width="4"/><text x="16" y="100" font-family="Share Tech Mono, Courier New, monospace" font-size="12" fill="#3b2418">VU · L</text><g class="needle"><line x1="90" y1="92" x2="90" y2="26" stroke="#1b1b1d" stroke-width="2"/></g><circle cx="90" cy="92" r="5" fill="#1b1b1d"/></svg>
+    <svg viewBox="0 0 180 110"><rect x="1" y="1" width="178" height="108" rx="6" fill="#e8d9a8" stroke="#4a4a4d"/><path d="M28 70 A70 70 0 0 1 152 70" fill="none" stroke="#3b2418" stroke-width="1.5"/><path d="M124 52 A70 70 0 0 1 152 70" fill="none" stroke="#c8451b" stroke-width="4"/><text x="16" y="100" font-family="Share Tech Mono, Courier New, monospace" font-size="12" fill="#3b2418">VU · R</text><g class="needle r"><line x1="90" y1="92" x2="90" y2="26" stroke="#1b1b1d" stroke-width="2"/></g><circle cx="90" cy="92" r="5" fill="#1b1b1d"/></svg>
+  </div>
   <div class="ivfd">
-    <div class="top"><span>FM · 80s 90s</span><span>POWER</span></div>
     <div class="msg" id="ltxt">REBOBINANDO EL CASETE<b>_</b></div>
     <div class="segs"><i id="lbar"></i></div>
   </div>
@@ -208,7 +243,7 @@ body.has-upd .status{visibility:hidden}
   </div>
 
   <div class="vfd">
-    <div class="row"><span>FM · STEREO</span><span class="live" id="live"><i></i>EN VIVO</span></div>
+    <div class="row"><span>ONLINE · STEREO</span><span class="live" id="live"><i></i>EN VIVO</span></div>
     <div class="marquee" id="mq"><span id="title">Radio Recuerdos Retro</span></div>
     <div class="artist" id="artist">Clásicos de los 80 y 90</div>
     <div class="eq" id="eq" aria-hidden="true"></div>
@@ -262,15 +297,7 @@ body.has-upd .status{visibility:hidden}
 (function(){
   var A = window.Android || null;
   var $ = function(id){ return document.getElementById(id); };
-  var DEFAULT_COVER = "data:image/svg+xml;utf8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">' +
-    '<defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a5a6b"/><stop offset=".55" stop-color="#1f3440"/><stop offset="1" stop-color="#101c22"/></linearGradient></defs>' +
-    '<rect width="300" height="300" fill="url(#b)"/>' +
-    '<g fill="none" stroke="#7fe3cf" stroke-opacity=".35">' +
-    [40,62,84,106,128].map(function(r){return '<circle cx="150" cy="150" r="'+r+'"/>';}).join('') + '</g>' +
-    '<circle cx="150" cy="150" r="30" fill="#ffb547"/><circle cx="150" cy="150" r="5" fill="#101c22"/>' +
-    '<text x="150" y="262" text-anchor="middle" font-family="Arial,Helvetica" font-size="17" letter-spacing="4" fill="#ecebe6">RECUERDOS RETRO</text>' +
-    '<text x="150" y="40" text-anchor="middle" font-family="Courier New,monospace" font-size="16" letter-spacing="3" fill="#ffb547">FM · 80s 90s</text></svg>');
+  var DEFAULT_COVER = "cover.png"; // logo oficial de la radio
 
   var state = { playing:false, wants:false, buffering:false, title:"", artist:"", art:"", sleepEnd:0, error:false };
   var started = false;
