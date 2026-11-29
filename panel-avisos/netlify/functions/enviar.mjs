@@ -10,7 +10,7 @@ import { getStore } from "@netlify/blobs";
 
 const TOPIC = "todos";
 const CHANNEL = "avisos";
-const COLOR = "#FF2A8C";
+const COLOR = "#FFB547";
 
 let cachedToken = null; // { token, exp }
 

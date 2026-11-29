@@ -37,7 +37,7 @@ class PushService : FirebaseMessagingService() {
                     val ch = NotificationChannel(CHANNEL, "Avisos de la radio", NotificationManager.IMPORTANCE_HIGH)
                     ch.description = "Especiales, programas y novedades de Radio Recuerdos Retro"
                     ch.enableLights(true)
-                    ch.lightColor = Color.parseColor("#FF2A8C")
+                    ch.lightColor = Color.parseColor("#FFB547")
                     nm.createNotificationChannel(ch)
                 }
             }
@@ -72,7 +72,7 @@ class PushService : FirebaseMessagingService() {
 
         val b = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.media3_notification_small_icon)
-            .setColor(Color.parseColor("#FF2A8C"))
+            .setColor(Color.parseColor("#FFB547"))
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))

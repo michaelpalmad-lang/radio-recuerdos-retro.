@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
         volumeControlStream = AudioManager.STREAM_MUSIC
 
         web = WebView(this).apply {
-            setBackgroundColor(Color.parseColor("#120624"))
+            setBackgroundColor(Color.parseColor("#121213"))
             overScrollMode = WebView.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
         }
