@@ -25,8 +25,8 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 #intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vh;
   background:radial-gradient(ellipse at 50% 40%,#232326 0%,#141415 60%,#0c0c0d 100%);transition:opacity .6s ease}
 #intro.out{opacity:0;pointer-events:none}
-.ibrand{display:flex;align-items:center;gap:12px}
-.ibrand .n{font-size:clamp(18px,5.6vw,30px);letter-spacing:.14em;color:var(--ink)}
+.ibrand{display:flex;flex-direction:column;align-items:center;gap:12px}
+.ibrand .n{font-size:clamp(13px,4.2vw,26px);letter-spacing:.12em;color:var(--ink);white-space:nowrap}
 .badge{font-size:11px;letter-spacing:.2em;color:#c4c2bc;border:1px solid var(--line2);border-radius:3px;padding:4px 6px}
 .ivfd{width:min(84vw,440px);background:var(--vfd);border:1px solid #2c2c2e;border-radius:6px;padding:18px 20px;box-shadow:inset 0 0 22px rgba(0,0,0,.85),0 12px 30px rgba(0,0,0,.5)}
 .ivfd .top{display:flex;justify-content:space-between;font-family:var(--mono);font-size:14px;color:var(--amber);opacity:.85}
@@ -44,9 +44,9 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 #app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
 
-header{position:relative;width:100%;max-width:440px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.brand .n{font-size:15px;letter-spacing:.12em;color:var(--ink);white-space:nowrap}
+header{position:relative;width:100%;max-width:440px;display:flex;align-items:center;justify-content:center;min-height:36px}
+.brand{min-width:0;text-align:center}
+.brand .n{font-size:clamp(12px,3.6vw,16px);letter-spacing:.1em;color:var(--ink);white-space:nowrap}
 .knob{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--line2);color:var(--txt);display:grid;place-items:center;
   background:radial-gradient(circle at 35% 30%,#5a5a5e,#2a2a2c 70%);box-shadow:0 3px 8px rgba(0,0,0,.5);transition:transform .12s ease-out}
 .knob:active{transform:scale(.96)}
@@ -67,8 +67,8 @@ header{position:relative;width:100%;max-width:440px;display:flex;align-items:cen
 .marquee{overflow:hidden;white-space:nowrap}
 .marquee.run{mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
 .marquee span{display:inline-block;font-family:var(--mono);font-size:clamp(20px,6vw,26px);line-height:1.15;color:var(--amber);text-transform:uppercase;text-shadow:0 0 4px rgba(255,181,71,.6)}
-.marquee.run span{padding-left:100%;animation:scroll var(--d,12s) linear infinite}
-@keyframes scroll{to{transform:translateX(-100%)}}
+.marquee.run span{animation:scroll var(--d,12s) linear infinite}
+@keyframes scroll{0%,12%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .artist{font-family:var(--mono);font-size:17px;color:var(--teal);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eq{display:flex;align-items:flex-end;gap:3px;height:20px;margin-top:2px}
 .eq b{width:8px;height:3px;background:var(--amber-dim);transition:height .25s}
@@ -79,7 +79,8 @@ header{position:relative;width:100%;max-width:440px;display:flex;align-items:cen
 
 .controls{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .key{height:58px;border-radius:4px;border:1px solid var(--line2);background:linear-gradient(180deg,#3d3d40,#2a2a2c);color:#e4e2dc;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:11px;letter-spacing:.2em;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--mono);font-size:14px;letter-spacing:.12em;
+  white-space:nowrap;overflow:hidden;min-width:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.45);transition:transform .1s ease-out,box-shadow .1s ease-out}
 .key:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5)}
 .key.active{border-color:var(--amber);color:var(--amber)}
@@ -90,7 +91,7 @@ header{position:relative;width:100%;max-width:440px;display:flex;align-items:cen
 .playing .key.play .spin{background:#4fd08a}
 
 .vol{width:100%;max-width:440px;display:flex;align-items:center;gap:14px}
-.vol label{font-size:11px;letter-spacing:.2em;color:var(--muted)}
+.vol label{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:var(--muted)}
 .vol input{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
 .vol input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--amber) var(--p,60%),#3a3a3d var(--p,60%))}
 .vol input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:1px solid #6b6b6f;
@@ -152,7 +153,7 @@ body.has-upd .status{visibility:hidden}
 @media (orientation:landscape){body.has-upd .status{visibility:visible}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none !important;transition:none !important}
-  .marquee.run span{padding-left:0}
+  .marquee.run span{transform:none}
 }
 
 /* ===== Pantallas horizontales (radios de auto, tablets, TV) ===== */
@@ -187,7 +188,7 @@ body.has-upd .status{visibility:hidden}
 
 <!-- ========== Encendido ========== -->
 <section id="intro">
-  <div class="ibrand"><span class="n">RECUERDOS RETRO</span><span class="badge">STEREO</span></div>
+  <div class="ibrand"><span class="n">RADIO RECUERDOS RETRO</span><span class="badge">STEREO</span></div>
   <div class="ivfd">
     <div class="top"><span>FM · 80s 90s</span><span>POWER</span></div>
     <div class="msg" id="ltxt">REBOBINANDO EL CASETE<b>_</b></div>
@@ -199,8 +200,7 @@ body.has-upd .status{visibility:hidden}
 <!-- ========== Reproductor ========== -->
 <main id="app">
   <header>
-    <div class="brand"><span class="n">RECUERDOS RETRO</span><span class="badge">STEREO</span></div>
-    <div class="hr"><button class="knob" id="bWeb" aria-label="Página web recuerdosretro.com"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg></button></div>
+    <div class="brand"><span class="n">RADIO RECUERDOS RETRO</span></div>
   </header>
 
   <div class="stage">
@@ -208,7 +208,7 @@ body.has-upd .status{visibility:hidden}
   </div>
 
   <div class="vfd">
-    <div class="row"><span>FM · RADIO</span><span class="live" id="live"><i></i>EN VIVO</span></div>
+    <div class="row"><span>FM · STEREO</span><span class="live" id="live"><i></i>EN VIVO</span></div>
     <div class="marquee" id="mq"><span id="title">Radio Recuerdos Retro</span></div>
     <div class="artist" id="artist">Clásicos de los 80 y 90</div>
     <div class="eq" id="eq" aria-hidden="true"></div>
@@ -340,7 +340,9 @@ body.has-upd .status{visibility:hidden}
       mq.classList.remove("run");
       requestAnimationFrame(function(){
         if (sp.scrollWidth > mq.clientWidth) {
-          mq.style.setProperty("--d", Math.max(8, t.length * 0.35) + "s");
+          var sep = "   ·   ";
+          sp.textContent = t + sep + t + sep;            // dos copias: el texto corre sin quedar en blanco
+          mq.style.setProperty("--d", Math.max(9, t.length * 0.45) + "s");
           mq.classList.add("run");
         }
       });
@@ -397,7 +399,7 @@ body.has-upd .status{visibility:hidden}
       : "📻✨ Escuchando Radio Recuerdos Retro: clásicos de los 80 y 90.";
     if (A && A.shareNow) A.shareNow(); else if (A) A.share(txt);
   });
-  $("bWeb").addEventListener("click", function(){ if (A && A.openWeb) A.openWeb(); });
+  if ($("bWeb")) $("bWeb").addEventListener("click", function(){ if (A && A.openWeb) A.openWeb(); });
   var sheet = $("sheet");
   $("bSleep").addEventListener("click", function(e){
     sheet.classList.add("show");
