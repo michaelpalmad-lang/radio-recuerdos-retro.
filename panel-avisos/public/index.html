@@ -148,15 +148,10 @@ details .box{margin-top:10px}
         <button class="opt sel" data-img="/img/aviso-general.jpg"><img src="img/aviso-general.jpg" alt=""><span>General</span></button>
         <button class="opt" data-img="/img/aviso-especial.jpg"><img src="img/aviso-especial.jpg" alt=""><span>Especial</span></button>
         <button class="opt" data-img="/img/aviso-envivo.jpg"><img src="img/aviso-envivo.jpg" alt=""><span>Al aire ahora</span></button>
+        <button class="opt" data-img="/img/aviso-romantico.jpg"><img src="img/aviso-romantico.jpg" alt=""><span>Romántico</span></button>
         <button class="opt" data-img=""><div class="none">🚫</div><span>Sin imagen</span></button>
       </div>
-      <details id="custom">
-        <summary>Usar otra imagen (pegar enlace)</summary>
-        <div class="box">
-          <input type="url" id="imgUrl" placeholder="https://…/imagen.jpg" inputmode="url">
-          <div class="hint">Debe ser un enlace directo a una imagen JPG o PNG que empiece con <b>https://</b>. Ideal: horizontal (el doble de ancho que de alto). Si no se ve aquí abajo en la vista previa, tampoco se verá en los teléfonos.</div>
-        </div>
-      </details>
+      <input type="hidden" id="imgUrl" value="">
     </div>
 
     <div class="card">
