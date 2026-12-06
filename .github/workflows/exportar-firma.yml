@@ -1,0 +1,42 @@
+name: Exportar firma para Google Play
+
+# Se ejecuta a mano (Actions → "Exportar firma para Google Play" → Run workflow).
+# Cifra la firma de la app con la llave pública que entrega Play Console, para
+# subirla en "Firma de aplicaciones de Google Play → Usar la clave existente".
+# El archivo resultante va cifrado: solo Google puede abrirlo.
+
+on:
+  workflow_dispatch:
+    inputs:
+      llave_google:
+        description: "Contenido de encryption_public_key.pem (la llave pública que da Play Console)"
+        required: true
+
+jobs:
+  exportar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Descargar herramienta PEPK de Google
+        run: curl -sSLo pepk.jar https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+      - name: Cifrar la firma
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+          LLAVE: ${{ inputs.llave_google }}
+        run: |
+          printf '%s\n' "$LLAVE" | sed 's/\\n/\n/g' > llave_google.pem
+          ARGS="--keystore=app/firma.jks --alias=radioretro --output=firma-para-google-play.zip --include-cert --rsa-aes-encryption --encryption-key-path=llave_google.pem"
+          # Distintas versiones de PEPK reciben la contraseña de distinta forma: se prueban en orden.
+          java -jar pepk.jar $ARGS --keystore-pass=env:FIRMA_CLAVE --key-pass=env:FIRMA_CLAVE \
+          || java -jar pepk.jar $ARGS --keystore-pass="pass:$FIRMA_CLAVE" --key-pass="pass:$FIRMA_CLAVE" \
+          || printf '%s\n%s\n' "$FIRMA_CLAVE" "$FIRMA_CLAVE" | java -jar pepk.jar $ARGS
+          test -s firma-para-google-play.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firma-para-google-play
+          path: firma-para-google-play.zip
+          retention-days: 1

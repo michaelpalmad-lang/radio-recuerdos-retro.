@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths-ignore:
       - 'panel-avisos/**'
+      - '.github/workflows/exportar-firma.yml'
   workflow_dispatch:
 
 permissions:
