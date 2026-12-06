@@ -23,7 +23,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
+          gradle-version: 8.11.1
 
       - name: Revisar firma
         env:
@@ -39,7 +39,7 @@ jobs:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
           set -o pipefail
-          gradle assembleRelease --no-daemon -Pbuild=${{ github.run_number }} 2>&1 | tee build.log
+          gradle assembleWebRelease bundlePlayRelease --no-daemon -Pbuild=${{ github.run_number }} 2>&1 | tee build.log
 
       - name: Mostrar error de compilación
         if: failure()
@@ -47,18 +47,34 @@ jobs:
           [ -f build.log ] || exit 0
           grep -E "^e: |error:|What went wrong|Could not|Failed|> " build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
 
-      - name: Renombrar APK
-        run: cp app/build/outputs/apk/release/app-release.apk radio-recuerdos-retro.apk
+      - name: Renombrar APK y AAB
+        run: |
+          cp app/build/outputs/apk/web/release/app-web-release.apk radio-recuerdos-retro.apk
+          cp app/build/outputs/bundle/playRelease/app-play-release.aab radio-recuerdos-retro-play.aab
+
+      # En ramas de prueba solo se guardan los archivos (no se publica una versión para los oyentes)
+      - name: Guardar archivos de prueba
+        if: github.ref != 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-${{ github.run_number }}
+          path: |
+            radio-recuerdos-retro.apk
+            radio-recuerdos-retro-play.aab
 
       - name: Publicar en Releases
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
           name: Versión 1.${{ github.run_number }}
-          files: radio-recuerdos-retro.apk
+          files: |
+            radio-recuerdos-retro.apk
+            radio-recuerdos-retro-play.aab
           make_latest: true
 
       - name: Copia del APK en la rama apk-build
+        if: github.ref == 'refs/heads/main'
         run: |
           mkdir /tmp/out
           cp radio-recuerdos-retro.apk /tmp/out/

@@ -6,12 +6,12 @@ plugins {
 
 android {
     namespace = "cl.radiorecuerdos.retro"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "cl.radiorecuerdos.retro"
         minSdk = 24
-        targetSdk = 34
+        targetSdk = 36
         val build = (project.findProperty("build") as String?)?.toInt() ?: 1
         versionCode = build
         versionName = "1.$build"
@@ -24,6 +24,24 @@ android {
             keyAlias = "radioretro"
             keyPassword = System.getenv("FIRMA_CLAVE") ?: ""
         }
+    }
+
+    // Dos versiones del mismo código:
+    //  web  → la de recuerdosretro.com y Downloader, con su propio aviso de actualización
+    //  play → la de Google Play, que se actualiza solo desde la tienda
+    flavorDimensions += "tienda"
+    productFlavors {
+        create("web") {
+            dimension = "tienda"
+            buildConfigField("boolean", "UPDATER", "true")
+        }
+        create("play") {
+            dimension = "tienda"
+            buildConfigField("boolean", "UPDATER", "false")
+        }
+    }
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {

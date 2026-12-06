@@ -24,6 +24,9 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import android.widget.FrameLayout
 import androidx.core.content.FileProvider
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Player
@@ -75,7 +78,18 @@ class MainActivity : AppCompatActivity() {
             overScrollMode = WebView.OVER_SCROLL_NEVER
             isVerticalScrollBarEnabled = false
         }
-        setContentView(web)
+        // Android 15+ dibuja la app bajo las barras del sistema: se deja el espacio justo
+        // para que nada quede tapado por la barra de estado, la de navegación o el notch.
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#121213"))
+            addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val b = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(b.left, b.top, b.right, b.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(root)
 
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -125,6 +139,7 @@ class MainActivity : AppCompatActivity() {
 
     /** Revisa en GitHub (al abrir o volver a la app, como máximo cada 30 minutos) si hay una versión más nueva. */
     private fun checkUpdate() {
+        if (!BuildConfig.UPDATER) return // la versión de Google Play se actualiza desde la tienda
         latestBuild = prefs.getLong("latest", 0L)
         val last = prefs.getLong("checkedAt", 0L)
         if (System.currentTimeMillis() - last < 30 * 60_000L) return
