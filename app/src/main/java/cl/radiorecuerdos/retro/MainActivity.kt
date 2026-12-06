@@ -4,6 +4,8 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.ComponentName
 import android.content.Intent
+import android.app.UiModeManager
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -79,6 +81,8 @@ class MainActivity : AppCompatActivity() {
         web.settings.domStorageEnabled = true
         web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         web.settings.mediaPlaybackRequiresUserGesture = false
+        isTvDevice = (getSystemService(UI_MODE_SERVICE) as UiModeManager).currentModeType == Configuration.UI_MODE_TYPE_TELEVISION ||
+            packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
         web.addJavascriptInterface(Bridge(), "Android")
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView, url: String) {
@@ -389,7 +393,27 @@ class MainActivity : AppCompatActivity() {
         js("window.onVolume && window.onVolume(${cur.toFloat() / max})")
     }
 
+    private var isTvDevice = false
+
     inner class Bridge {
+        /** true en televisores y TV Box: ahí se muestra el botón APAGAR */
+        @JavascriptInterface
+        fun isTv(): Boolean = isTvDevice
+
+        /** APAGAR: detiene la radio y cierra la app por completo (sin quedar en segundo plano) */
+        @JavascriptInterface
+        fun exit() = runOnUiThread {
+            log("apagar_app")
+            controller?.sendCustomCommand(RadioService.CMD_STOP, Bundle.EMPTY)
+            web.postDelayed({
+                controllerFuture?.let { MediaController.releaseFuture(it) }
+                controllerFuture = null
+                controller = null
+                stopService(Intent(this@MainActivity, RadioService::class.java))
+                finishAndRemoveTask()
+            }, 250)
+        }
+
         @JavascriptInterface
         fun play() = runOnUiThread {
             val c = controller

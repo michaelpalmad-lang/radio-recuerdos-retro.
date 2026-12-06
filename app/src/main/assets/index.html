@@ -100,6 +100,10 @@ header{position:relative;width:100%;max-width:440px;display:flex;align-items:cen
   white-space:nowrap;overflow:hidden;min-width:0;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.45);transition:transform .1s ease-out,box-shadow .1s ease-out}
 .key:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5)}
+/* APAGAR: solo en televisores, más angosto que DORMIR y PLAY */
+.key.off{display:none}
+body.tv .key.off{display:flex;color:#c4c2bc}
+body.tv .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr)}
 .key.active{border-color:var(--amber);color:var(--amber)}
 .key.play{position:relative;border-color:#6b6b6f;background:linear-gradient(180deg,#eeece6,#b9b7b1);color:#1b1b1d;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.5)}
 .key.play svg{width:22px;height:22px;fill:currentColor}
@@ -266,6 +270,9 @@ body.has-upd .status{visibility:hidden}
     <button class="key" id="bShare" aria-label="Compartir">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>COMPARTIR
     </button>
+    <button class="key off" id="bOff" aria-label="Apagar la radio y salir">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>APAGAR
+    </button>
   </div>
 
   <div class="vol">
@@ -430,6 +437,8 @@ body.has-upd .status{visibility:hidden}
       : "📻✨ Escuchando Radio Recuerdos Retro: clásicos de los 80 y 90.";
     if (A && A.shareNow) A.shareNow(); else if (A) A.share(txt);
   });
+  if (A && A.isTv && A.isTv()) document.body.classList.add("tv");
+  $("bOff").addEventListener("click", function(){ if (A && A.exit) A.exit(); });
   if ($("bWeb")) $("bWeb").addEventListener("click", function(){ if (A && A.openWeb) A.openWeb(); });
   var sheet = $("sheet");
   $("bSleep").addEventListener("click", function(e){
