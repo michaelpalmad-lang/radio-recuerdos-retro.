@@ -136,6 +136,8 @@ body.tv .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.6f
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.45)}
 .opts button:active{transform:translateY(2px)}
 .opts .off{color:var(--amber)}
+.priv{display:block;margin:18px auto 0;padding:8px 12px;background:none;border:0;border-radius:4px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.priv:focus{outline:2px solid var(--amber)}
 
 .toast{position:fixed;left:50%;bottom:16%;z-index:35;transform:translate(-50%,16px);opacity:0;transition:opacity .25s ease-out,transform .25s ease-out;
   font-family:var(--mono);font-size:15px;background:var(--vfd);border:1px solid var(--line2);color:var(--amber);padding:10px 14px;border-radius:4px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.6)}
@@ -290,6 +292,7 @@ body.has-upd .status{visibility:hidden}
       <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button>
       <button data-m="60">1 hora</button><button data-m="90">1½ hora</button><button data-m="0" class="off">Quitar</button>
     </div>
+    <button class="priv" id="bPriv">Política de privacidad</button>
   </div>
 </div>
 <div class="upd" id="upd">
@@ -444,6 +447,9 @@ body.has-upd .status{visibility:hidden}
   $("bSleep").addEventListener("click", function(e){
     sheet.classList.add("show");
     if (e.detail === 0) setTimeout(function(){ sheet.querySelector(".opts button").focus(); }, 50); // abierto con el control
+  });
+  $("bPriv").addEventListener("click", function(){
+    if (A && A.openPrivacy) A.openPrivacy(); else window.open("https://recuerdosretro.com/privacidad/", "_blank");
   });
   sheet.addEventListener("click", function(e){ if (e.target === sheet) sheet.classList.remove("show"); });
   Array.prototype.forEach.call(document.querySelectorAll(".opts button"), function(btn){

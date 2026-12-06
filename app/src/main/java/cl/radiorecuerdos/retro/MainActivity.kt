@@ -492,6 +492,9 @@ class MainActivity : AppCompatActivity() {
         fun shareNow() = runOnUiThread { shareWithImage() }
 
         @JavascriptInterface
+        fun openPrivacy() = runOnUiThread { openUrl("https://recuerdosretro.com/privacidad/") }
+
+        @JavascriptInterface
         fun openWeb() = runOnUiThread {
             log("abrir_web")
             openUrl(WEB)
