@@ -145,10 +145,10 @@ details .box{margin-top:10px}
     <div class="card">
       <div class="label">3. Imagen</div>
       <div class="imgs" id="imgs">
-        <button class="opt sel" data-img="/img/aviso-general.jpg"><img src="img/aviso-general.jpg" alt=""><span>General</span></button>
-        <button class="opt" data-img="/img/aviso-especial.jpg"><img src="img/aviso-especial.jpg" alt=""><span>Especial</span></button>
-        <button class="opt" data-img="/img/aviso-envivo.jpg"><img src="img/aviso-envivo.jpg" alt=""><span>Al aire ahora</span></button>
-        <button class="opt" data-img="/img/aviso-romantico.jpg"><img src="img/aviso-romantico.jpg" alt=""><span>Romántico</span></button>
+        <button class="opt sel" data-img="/img/aviso-general-2.jpg"><img src="img/aviso-general-2.jpg" alt=""><span>General</span></button>
+        <button class="opt" data-img="/img/aviso-especial-2.jpg"><img src="img/aviso-especial-2.jpg" alt=""><span>Especial</span></button>
+        <button class="opt" data-img="/img/aviso-envivo-2.jpg"><img src="img/aviso-envivo-2.jpg" alt=""><span>Al aire ahora</span></button>
+        <button class="opt" data-img="/img/aviso-romantico-2.jpg"><img src="img/aviso-romantico-2.jpg" alt=""><span>Romántico</span></button>
         <button class="opt" data-img=""><div class="none">🚫</div><span>Sin imagen</span></button>
       </div>
       <input type="hidden" id="imgUrl" value="">
@@ -219,10 +219,11 @@ details .box{margin-top:10px}
   /* ---------- Entrada ---------- */
   function showPanel(){ $("login").classList.add("hidden"); $("panel").classList.remove("hidden"); renderHist(); update(); loadSubs(); }
   function loadSubs(){
-    api({ estadisticas:true }).then(function(d){
+    fetch("/api/conteo").then(function(r){ return r.json(); }).then(function(d){
       if (d.ok && typeof d.web === "number") $("subs").textContent = "Web: " + d.web + " · iPhone: " + d.iphone;
-    });
+    }).catch(function(){});
   }
+  loadSubs();
   function login(){
     var p = $("pass").value.trim();
     if (!p) { err("loginErr", "Escribe la contraseña."); return; }
@@ -247,7 +248,7 @@ details .box{margin-top:10px}
   if (saved) { clave = saved; showPanel(); }
 
   /* ---------- Imagen ---------- */
-  var chosen = "/img/aviso-general.jpg";
+  var chosen = "/img/aviso-general-2.jpg";
   Array.prototype.forEach.call(document.querySelectorAll(".opt"), function(o){
     o.type = "button";
     o.onclick = function(){
