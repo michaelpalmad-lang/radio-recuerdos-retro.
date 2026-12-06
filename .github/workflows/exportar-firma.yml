@@ -31,7 +31,8 @@ jobs:
           printf '%s\n' "$LLAVE" | sed 's/\\n/\n/g' > llave_google.pem
           ARGS="--keystore=app/firma.jks --alias=radioretro --output=firma-para-google-play.zip --include-cert --rsa-aes-encryption --encryption-key-path=llave_google.pem"
           # Distintas versiones de PEPK reciben la contraseña de distinta forma: se prueban en orden.
-          java -jar pepk.jar $ARGS --keystore-pass=env:FIRMA_CLAVE --key-pass=env:FIRMA_CLAVE \
+          java -jar pepk.jar $ARGS --keystore-pass="$FIRMA_CLAVE" --key-pass="$FIRMA_CLAVE" \
+          || java -jar pepk.jar $ARGS --keystore-pass=env:FIRMA_CLAVE --key-pass=env:FIRMA_CLAVE \
           || java -jar pepk.jar $ARGS --keystore-pass="pass:$FIRMA_CLAVE" --key-pass="pass:$FIRMA_CLAVE" \
           || printf '%s\n%s\n' "$FIRMA_CLAVE" "$FIRMA_CLAVE" | java -jar pepk.jar $ARGS
           test -s firma-para-google-play.zip
