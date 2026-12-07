@@ -40,7 +40,8 @@ jobs:
           FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
         run: |
           set -o pipefail
-          gradle assembleWebRelease bundlePlayRelease --no-daemon -Pbuild=${{ github.run_number }} 2>&1 | tee build.log
+          gradle assembleWebRelease --no-daemon -Pbuild=${{ github.run_number }} 2>&1 | tee build.log
+          gradle bundlePlayRelease --no-daemon -Pbuild=${{ github.run_number }} -Pr8=true 2>&1 | tee -a build.log
 
       - name: Mostrar error de compilación
         if: failure()

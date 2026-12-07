@@ -46,7 +46,10 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 (optimizar y ordenar el código) solo cuando se pide con -Pr8=true:
+            // por ahora lo usa únicamente la versión de Google Play.
+            isMinifyEnabled = project.findProperty("r8") == "true"
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("fija")
         }
     }
