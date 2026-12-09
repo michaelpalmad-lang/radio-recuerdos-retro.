@@ -128,15 +128,21 @@ class RadioService : MediaSessionService() {
                 if (isPlaying) retries = 0
             }
 
-            override fun onPlayerError(error: PlaybackException) {
-                // Si se corta la señal, reintenta solo mientras el usuario quiera escuchar.
-                if (retries < 20) {
-                    retries++
-                    main.postDelayed({
-                        exo.prepare()
-                        exo.play()
-                    }, 3000L)
+            override fun onPlaybackStateChanged(state: Int) {
+                main.removeCallbacks(stallCheck)
+                when (state) {
+                    // El servidor cerró la conexión sin error (común en datos móviles): volver a conectar.
+                    Player.STATE_ENDED -> if (exo.playWhenReady) reconnect()
+                    // Si queda "cargando" demasiado tiempo, la conexión quedó pegada: reconectar.
+                    Player.STATE_BUFFERING -> if (exo.playWhenReady) main.postDelayed(stallCheck, 15_000L)
+                    else -> {}
                 }
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                // Si se corta la señal, reintenta mientras el usuario quiera escuchar
+                // (cada vez con un poco más de espera, hasta 30 s entre intentos).
+                if (exo.playWhenReady) reconnect()
             }
         })
 
@@ -179,6 +185,23 @@ class RadioService : MediaSessionService() {
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
+
+    // ---------- Reconexión automática ----------
+
+    private val stallCheck = Runnable {
+        if (exo.playWhenReady && exo.playbackState == Player.STATE_BUFFERING) reconnect()
+    }
+
+    private fun reconnect() {
+        val wait = minOf(3_000L * (retries + 1), 30_000L)
+        retries++
+        main.postDelayed({
+            if (!exo.playWhenReady) return@postDelayed  // el usuario puso pausa: no insistir
+            exo.setMediaItem(buildItem())
+            exo.prepare()
+            exo.play()
+        }, wait)
+    }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
         if (!exo.playWhenReady || exo.mediaItemCount == 0) stopSelf()
