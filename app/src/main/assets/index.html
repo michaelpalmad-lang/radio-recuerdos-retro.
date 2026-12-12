@@ -6,7 +6,7 @@
 <title>Radio Recuerdos Retro</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
 /* ===== Radio Recuerdos Retro — diseño "Equipo Hi-Fi" (80s) ===== */
 :root{
@@ -210,30 +210,99 @@ body.has-upd .status{visibility:hidden}
   .notif,.upd{zoom:1.4}
 }
 </style>
+<style>
+/* ===== PRUEBA DE DISEÑO: estilo pulido tipo Apple sobre la base Hi-Fi ===== */
+:root{--ui:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;--gold:#f3b257}
+html,body{background:#0e0e0e}
+/* --- Entrada --- */
+#intro{background:radial-gradient(110% 60% at 50% 40%,#2b2216 0%,#171615 45%,#0e0e0e 100%);gap:2.6vh}
+.ibrand{gap:6px}
+.ibrand .n,.brand .n{font-family:var(--ui);font-weight:700;letter-spacing:.01em;font-size:clamp(17px,5.3vw,24px);color:#f2efe8}
+.sub{font-family:var(--ui);font-weight:500;font-size:clamp(11px,3.2vw,14px);letter-spacing:.06em;color:rgba(242,239,232,.6);white-space:nowrap}
+.deck2{position:relative;width:min(90vw,400px,46vh * 1.21);border-radius:5.2%/6.3%;overflow:hidden;
+  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 60px rgba(255,170,60,.13)}
+.deck2 .base{display:block;width:100%}
+.reel2{position:absolute;width:15.9%;animation:spin 2.2s linear infinite}
+.reel2.l{left:calc(33.96% - 7.95%);top:calc(57.12% - 9.65%)}
+.reel2.r{left:calc(66.79% - 7.95%);top:calc(57.58% - 9.65%)}
+.vus{display:none}
+.ivfd{width:min(90vw,400px);border-radius:22px;padding:16px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.ivfd .msg{color:#ffbf63;text-shadow:0 0 10px rgba(255,170,60,.55)}
+.segs{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.segs i{border-radius:99px;background:linear-gradient(90deg,#e8902c,#ffcf7a);box-shadow:0 0 12px rgba(255,170,60,.6);transition:width .25s ease-out}
+.tap{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.2em;color:#f2efe8;padding:15px 34px;border-radius:99px;
+  border:1.5px solid rgba(243,178,87,.75);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  box-shadow:0 0 22px rgba(243,170,70,.28),inset 0 1px 0 rgba(255,255,255,.1)}
+
+/* --- Reproductor --- */
+#app{background:radial-gradient(110% 60% at 50% 30%,#2b2216 0%,#171615 45%,#0e0e0e 100%)}
+#app::before{display:none}
+.brand{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stage{border-radius:24px;border:0;padding:12px;
+  background:radial-gradient(circle at 14px 14px,#8a8780 0 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 14px) 14px,#8a8780 0 2.5px,transparent 3.5px),
+    radial-gradient(circle at 14px calc(100% - 14px),#8a8780 0 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#8a8780 0 2.5px,transparent 3.5px),
+    linear-gradient(160deg,#4a4844,#2a2927 45%,#1e1d1c);
+  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 60px rgba(255,170,60,.14),inset 0 1px 0 rgba(255,255,255,.18)}
+.sleeve{border-radius:14px;position:relative;box-shadow:0 0 0 2px rgba(255,180,80,.35),0 0 24px rgba(255,170,60,.35)}
+.sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 40%);pointer-events:none}
+.vfd{border-radius:22px;padding:16px 18px 14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.vfd .row{position:absolute;right:18px;top:18px;font-family:var(--ui);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--gold)}
+.vfd .row>span:first-child{display:none}
+.marquee{margin-right:96px}
+.marquee span{font-family:var(--ui);font-weight:700;font-size:clamp(17px,5vw,20px);color:var(--gold);text-shadow:none;letter-spacing:.01em}
+.artist{font-family:var(--ui);font-weight:500;font-size:14px;color:rgba(242,239,232,.65);letter-spacing:.03em}
+.eq{height:30px;gap:3px;margin-top:8px}
+.eq b{flex:1;width:auto;border-radius:2px;background:rgba(243,178,87,.25)}
+.eq b:nth-child(-n+12){background:rgba(243,178,87,.25)}
+.playing .eq b,.playing .eq b:nth-child(-n+12){background:linear-gradient(180deg,#ffd08a,#c9822e)}
+@keyframes bar{0%{height:3px}100%{height:calc(var(--h,18px) * 1.5)}}
+.controls{align-items:start}
+.key{height:auto;overflow:visible;border:0;background:none;box-shadow:none;font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.08em;color:rgba(242,239,232,.7);gap:8px}
+.key:active{transform:scale(.96);box-shadow:none}
+.key svg.i{width:56px;height:56px;padding:16px;border-radius:50%;stroke:#d9d6cf;background:radial-gradient(circle at 40% 30%,#3a3937,#1d1c1b);
+  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+.key.play{background:none;border:0;box-shadow:none;color:rgba(242,239,232,.8)}
+.key.play svg{width:112px;max-width:100%;height:60px;padding:17px 43px;border-radius:99px;fill:#f2efe8;
+  background:radial-gradient(circle at 50% 30%,#3c3a37,#1c1b1a);border:2px solid rgba(243,178,87,.8);
+  box-shadow:0 0 24px rgba(243,170,70,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.key.play .spin{left:50%;top:9px;margin-left:-38px}
+.key:focus-visible{outline:none}
+.key:focus-visible svg{outline:3px solid var(--gold);outline-offset:4px}
+.key.active svg.i{stroke:var(--gold);box-shadow:0 0 0 2px rgba(243,178,87,.6),0 8px 18px rgba(0,0,0,.5)}
+.vol{flex-direction:column-reverse;gap:8px;max-width:300px}
+.vol label{font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.1em;color:rgba(242,239,232,.6)}
+.vol input{width:100%;height:34px}
+.vol input::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#8a6a3e,var(--gold) var(--p,60%),rgba(255,255,255,.08) var(--p,60%))}
+.vol input::-webkit-slider-thumb{width:30px;height:30px;margin-top:-10px;border:0;background:conic-gradient(from 0deg,#9a9893,#4a4946,#b5b2ac,#3c3b39,#9a9893);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.status{font-family:var(--ui);font-weight:600;font-size:12.5px;letter-spacing:.06em;color:rgba(242,239,232,.6);padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.status .t{color:var(--gold)}
+.sheet .box{border-radius:22px 22px 0 0;background:#1c1b1a}
+.opts button{border-radius:14px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));font-family:var(--ui);font-weight:600;font-size:16px}
+@media (orientation:landscape){
+  .vfd .row{position:static}
+  .marquee{margin-right:0}
+  .key svg.i{width:60px;height:60px}
+  .vol{flex-direction:row;max-width:none}
+  .deck2{width:min(44vw,56vh * 1.21)}
+  #intro{grid-template-areas:"brand brand" "deck vfd" "deck tap" "deck tap"}
+  .deck2{grid-area:deck}
+  .tap{align-self:start}
+}
+@media (orientation:portrait) and (max-height:700px){.deck2{width:min(80vw,40vh * 1.21)}}
+</style>
 </head>
 <body>
 
 <!-- ========== Encendido: deck de cassette ========== -->
 <section id="intro">
-  <div class="ibrand"><span class="n">RADIO RECUERDOS RETRO</span><span class="badge">STEREO</span></div>
-  <div class="deck">
-    <svg viewBox="0 0 360 250" role="img" aria-label="Cassette girando">
-      <rect x="2" y="2" width="356" height="246" rx="10" fill="#1e1e20" stroke="#3a3a3d"/>
-      <rect x="22" y="22" width="316" height="206" rx="8" fill="#0d0d0e" stroke="#333336"/>
-      <rect x="44" y="40" width="272" height="170" rx="10" fill="#2b2b2e" stroke="#4a4a4d"/>
-      <rect x="58" y="52" width="244" height="40" rx="3" fill="#ecebe6"/>
-      <rect x="58" y="70" width="244" height="6" fill="#ffb547"/>
-      <text x="70" y="66" font-family="Share Tech Mono, Courier New, monospace" font-size="11" fill="#1b1b1d">LADO A</text>
-      <text x="290" y="88" text-anchor="end" font-family="Share Tech Mono, Courier New, monospace" font-size="10" fill="#1b1b1d">recuerdosretro.com</text>
-      <rect x="96" y="104" width="168" height="48" rx="24" fill="#0d0d0e"/>
-      <g class="reel"><circle cx="128" cy="128" r="18" fill="#ecebe6"/><path d="M128 114 L128 142 M114 128 L142 128 M118 118 L138 138 M138 118 L118 138" stroke="#2b2b2e" stroke-width="3"/><circle cx="128" cy="128" r="6" fill="#2b2b2e"/></g>
-      <g class="reel"><circle cx="232" cy="128" r="18" fill="#ecebe6"/><path d="M232 114 L232 142 M218 128 L246 128 M222 118 L242 138 M242 118 L222 138" stroke="#2b2b2e" stroke-width="3"/><circle cx="232" cy="128" r="6" fill="#2b2b2e"/></g>
-      <path d="M120 210 L132 180 L228 180 L240 210" fill="#1e1e20" stroke="#4a4a4d"/>
-    </svg>
-  </div>
-  <div class="vus" aria-hidden="true">
-    <svg viewBox="0 0 180 110"><rect x="1" y="1" width="178" height="108" rx="6" fill="#e8d9a8" stroke="#4a4a4d"/><path d="M28 70 A70 70 0 0 1 152 70" fill="none" stroke="#3b2418" stroke-width="1.5"/><path d="M124 52 A70 70 0 0 1 152 70" fill="none" stroke="#c8451b" stroke-width="4"/><text x="16" y="100" font-family="Share Tech Mono, Courier New, monospace" font-size="12" fill="#3b2418">VU · L</text><g class="needle"><line x1="90" y1="92" x2="90" y2="26" stroke="#1b1b1d" stroke-width="2"/></g><circle cx="90" cy="92" r="5" fill="#1b1b1d"/></svg>
-    <svg viewBox="0 0 180 110"><rect x="1" y="1" width="178" height="108" rx="6" fill="#e8d9a8" stroke="#4a4a4d"/><path d="M28 70 A70 70 0 0 1 152 70" fill="none" stroke="#3b2418" stroke-width="1.5"/><path d="M124 52 A70 70 0 0 1 152 70" fill="none" stroke="#c8451b" stroke-width="4"/><text x="16" y="100" font-family="Share Tech Mono, Courier New, monospace" font-size="12" fill="#3b2418">VU · R</text><g class="needle r"><line x1="90" y1="92" x2="90" y2="26" stroke="#1b1b1d" stroke-width="2"/></g><circle cx="90" cy="92" r="5" fill="#1b1b1d"/></svg>
+  <div class="ibrand"><span class="n">RADIO RECUERDOS RETRO</span><span class="sub">EN VIVO · STEREO · 70S 80S 90S</span></div>
+  <div class="deck2" aria-label="Cassette girando">
+    <img class="base" src="deck.png" alt="">
+    <img class="reel2 l" src="reel_l.png" alt="">
+    <img class="reel2 r" src="reel_r.png" alt="">
   </div>
   <div class="ivfd">
     <div class="msg" id="ltxt">REBOBINANDO EL CASETE<b>_</b></div>
@@ -245,7 +314,7 @@ body.has-upd .status{visibility:hidden}
 <!-- ========== Reproductor ========== -->
 <main id="app">
   <header>
-    <div class="brand"><span class="n">RADIO RECUERDOS RETRO</span></div>
+    <div class="brand"><span class="n">RADIO RECUERDOS RETRO</span><span class="sub">EN VIVO · STEREO · 70S 80S 90S</span></div>
   </header>
 
   <div class="stage">
@@ -339,7 +408,7 @@ body.has-upd .status{visibility:hidden}
 
   /* ---------- Ecualizador ---------- */
   var eq = $("eq");
-  for (var i = 0; i < 26; i++) {
+  for (var i = 0; i < 40; i++) {
     var b = document.createElement("b");
     b.style.setProperty("--h", (6 + Math.random()*14).toFixed(0) + "px");
     b.style.animationDelay = (-Math.random()).toFixed(2) + "s";
