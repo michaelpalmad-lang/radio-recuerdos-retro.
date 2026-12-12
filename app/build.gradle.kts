@@ -39,6 +39,13 @@ android {
             dimension = "tienda"
             buildConfigField("boolean", "UPDATER", "false")
         }
+        // Prueba de diseño: se instala al lado de la app normal ("RRR Prueba")
+        create("prueba") {
+            dimension = "tienda"
+            applicationIdSuffix = ".prueba"
+            versionNameSuffix = "-prueba"
+            buildConfigField("boolean", "UPDATER", "false")
+        }
     }
     buildFeatures {
         buildConfig = true

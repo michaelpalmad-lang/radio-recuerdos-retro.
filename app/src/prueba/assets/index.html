@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Radio Recuerdos Retro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+/* ===== Radio Recuerdos Retro — diseño "Equipo Hi-Fi" (80s) ===== */
+:root{
+  --bg:#121213; --bg2:#1b1b1d; --panel:#232325; --line:#333336; --line2:#47474a;
+  --ink:#ecebe6; --txt:#d8d6d0; --muted:#b4b2ac;
+  --amber:#ffb547; --amber-dim:#3a2a14; --teal:#7fe3cf; --vfd:#0a0d0c;
+  --label:'Michroma', 'Eurostile', 'Arial', sans-serif;
+  --mono:'Share Tech Mono', 'Courier New', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;background:var(--bg);color:var(--txt);overflow:hidden;font-family:var(--label)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ========== Encendido: deck de cassette ========== */
+#intro{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3.2vh;
+  padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 20px);
+  background:radial-gradient(ellipse at 50% 40%,#232326 0%,#141415 60%,#0c0c0d 100%);transition:opacity .6s ease}
+#intro.out{opacity:0;pointer-events:none}
+.ibrand{display:flex;flex-direction:column;align-items:center;gap:12px}
+.ibrand .n{font-size:clamp(12px,3.4vw,22px);letter-spacing:.12em;color:var(--ink);white-space:nowrap}
+.badge{font-size:11px;letter-spacing:.2em;color:#c4c2bc;border:1px solid var(--line2);border-radius:3px;padding:4px 6px}
+.deck{width:min(82vw,380px)}
+.deck svg,.vus svg{display:block;width:100%;height:auto}
+.reel{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vus{width:min(82vw,380px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.needle{transform-box:view-box;transform-origin:90px 92px;animation:needle 1.6s ease-in-out infinite}
+.needle.r{animation-delay:.3s}
+@keyframes needle{0%,100%{transform:rotate(-38deg)}20%{transform:rotate(10deg)}45%{transform:rotate(-8deg)}70%{transform:rotate(24deg)}}
+.ivfd{width:min(82vw,380px);background:var(--vfd);border:1px solid #2c2c2e;border-radius:6px;padding:14px 18px;box-shadow:inset 0 0 22px rgba(0,0,0,.85)}
+.ivfd .msg{font-family:var(--mono);font-size:clamp(17px,5vw,22px);color:var(--amber);text-shadow:0 0 4px rgba(255,181,71,.7);white-space:nowrap;overflow:hidden}
+.ivfd .msg b{font-weight:normal;animation:blink 1s steps(1) infinite}
+.segs{margin-top:12px;height:12px;background:repeating-linear-gradient(90deg,var(--amber-dim) 0 9px,transparent 9px 12px)}
+.segs i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--amber) 0 9px,transparent 9px 12px);transition:width .2s steps(5)}
+.tap{font-size:11px;letter-spacing:.24em;color:var(--muted)}
+@keyframes blink{50%{opacity:0}}
+@media (orientation:landscape){
+  #intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"brand brand" "deck vus" "deck vfd" "tap tap";
+    column-gap:4vw;row-gap:3vh;align-content:center;justify-items:center;padding:4vh 6vw}
+  .ibrand{grid-area:brand;flex-direction:row}
+  .deck{grid-area:deck;width:min(42vw,62vh);align-self:center}
+  .vus{grid-area:vus;width:min(40vw,56vh)}
+  .ivfd{grid-area:vfd;width:min(40vw,56vh)}
+  .tap{grid-area:tap}
+}
+
+/* ========== Reproductor ========== */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;gap:2.2vh;
+  padding:calc(env(safe-area-inset-top) + 16px) 24px calc(env(safe-area-inset-bottom) + 16px);
+  background:linear-gradient(180deg,#1b1b1d 0%,#121213 100%);overflow:hidden}
+#app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.012) 0 1px,transparent 1px 3px)}
+
+header{position:relative;width:100%;max-width:440px;display:flex;align-items:center;justify-content:center;min-height:36px}
+.brand{min-width:0;width:100%;text-align:center;overflow:hidden}
+.brand .n{font-size:clamp(11px,3.3vw,16px);letter-spacing:.1em;color:var(--ink);white-space:nowrap}
+.knob{width:48px;height:48px;flex:none;border-radius:50%;border:1px solid var(--line2);color:var(--txt);display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#5a5a5e,#2a2a2c 70%);box-shadow:0 3px 8px rgba(0,0,0,.5);transition:transform .12s ease-out}
+.knob:active{transform:scale(.96)}
+
+.stage{position:relative;width:min(100%,44vh,400px);aspect-ratio:1;flex:none;border-radius:6px;border:1px solid var(--line);
+  background:linear-gradient(135deg,#2a2a2d,#1a1a1c);padding:10px;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.sleeve{width:100%;height:100%;border-radius:3px;overflow:hidden;background:#101c22}
+.sleeve img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s ease}
+.sleeve img.fade{opacity:0}
+
+.vfd{position:relative;width:100%;max-width:440px;background:var(--vfd);border:1px solid #2c2c2e;border-radius:6px;padding:14px 16px;
+  display:flex;flex-direction:column;gap:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.8)}
+.vfd .row{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:13px;color:var(--amber)}
+.live{display:flex;align-items:center;gap:7px;opacity:.55;transition:opacity .3s}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--amber-dim)}
+.live.on{opacity:1}
+.live.on i{background:var(--amber);box-shadow:0 0 6px var(--amber)}
+.marquee{overflow:hidden;white-space:nowrap}
+.marquee.run{mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.marquee span{display:inline-block;font-family:var(--mono);font-size:clamp(20px,6vw,26px);line-height:1.15;color:var(--amber);text-transform:uppercase;text-shadow:0 0 4px rgba(255,181,71,.6)}
+.marquee.run span{animation:scroll var(--d,12s) linear infinite}
+@keyframes scroll{0%,12%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.artist{font-family:var(--mono);font-size:17px;color:var(--teal);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq{display:flex;align-items:flex-end;gap:3px;height:20px;margin-top:2px}
+.eq b{width:8px;height:3px;background:var(--amber-dim);transition:height .25s}
+.eq b:nth-child(-n+12){background:#2b4a44}
+.playing .eq b{background:var(--amber);animation:bar .9s ease-in-out infinite alternate}
+.playing .eq b:nth-child(-n+12){background:var(--teal)}
+@keyframes bar{0%{height:3px}100%{height:var(--h,18px)}}
+
+.controls{width:100%;max-width:440px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.key{height:58px;border-radius:4px;border:1px solid var(--line2);background:linear-gradient(180deg,#3d3d40,#2a2a2c);color:#e4e2dc;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-family:var(--mono);font-size:14px;letter-spacing:.12em;
+  white-space:nowrap;overflow:hidden;min-width:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.45);transition:transform .1s ease-out,box-shadow .1s ease-out}
+.key:active{transform:translateY(2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.5)}
+/* APAGAR: solo en televisores, más angosto que DORMIR y PLAY */
+.key.off{display:none}
+body.tv .key.off{display:flex;color:#c4c2bc}
+body.tv .controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.6fr)}
+.key.active{border-color:var(--amber);color:var(--amber)}
+.key.play{position:relative;border-color:#6b6b6f;background:linear-gradient(180deg,#eeece6,#b9b7b1);color:#1b1b1d;box-shadow:inset 0 1px 0 #fff,0 3px 8px rgba(0,0,0,.5)}
+.key.play svg{width:22px;height:22px;fill:currentColor}
+.key.play .spin{position:absolute;left:10px;top:10px;width:8px;height:8px;border-radius:50%;background:#8f8d87}
+.loading-a .key.play .spin{background:var(--amber);animation:blink .8s steps(1) infinite}
+.playing .key.play .spin{background:#4fd08a}
+
+.vol{width:100%;max-width:440px;display:flex;align-items:center;gap:14px}
+.vol label{font-family:var(--mono);font-size:14px;letter-spacing:.12em;color:var(--muted)}
+.vol input{flex:1;-webkit-appearance:none;appearance:none;height:28px;background:transparent}
+.vol input::-webkit-slider-runnable-track{height:2px;background:linear-gradient(90deg,var(--amber) var(--p,60%),#3a3a3d var(--p,60%))}
+.vol input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-10px;border-radius:50%;border:1px solid #6b6b6f;
+  background:radial-gradient(circle at 35% 30%,#f2f1ec,#9d9b95 75%);box-shadow:0 2px 5px rgba(0,0,0,.6)}
+
+.status{margin-top:auto;width:100%;max-width:440px;font-family:var(--mono);font-size:14px;color:var(--muted);letter-spacing:.06em;text-align:center}
+.status .t{color:var(--teal)}
+.status.err .t{color:var(--amber)}
+.chip{color:var(--amber)}
+.blinky{animation:blink 1s steps(1) infinite}
+
+/* Hoja temporizador */
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.show{opacity:1;pointer-events:auto}
+.sheet .box{width:100%;padding:20px 20px calc(env(safe-area-inset-bottom) + 22px);background:var(--bg2);border-top:1px solid var(--line2);
+  transform:translateY(100%);transition:transform .28s cubic-bezier(.23,1,.32,1)}
+.sheet.show .box{transform:none}
+.sheet h3{font-size:11px;font-weight:normal;letter-spacing:.22em;color:var(--amber);margin-bottom:16px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:0 auto}
+.opts button{height:52px;border-radius:4px;border:1px solid var(--line2);background:linear-gradient(180deg,#3d3d40,#2a2a2c);font-family:var(--mono);font-size:18px;color:#e4e2dc;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 3px 6px rgba(0,0,0,.45)}
+.opts button:active{transform:translateY(2px)}
+.opts .off{color:var(--amber)}
+.priv{display:block;margin:18px auto 0;padding:8px 12px;background:none;border:0;border-radius:4px;font-family:var(--mono);font-size:13px;letter-spacing:.08em;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.priv:focus{outline:2px solid var(--amber)}
+
+.toast{position:fixed;left:50%;bottom:16%;z-index:35;transform:translate(-50%,16px);opacity:0;transition:opacity .25s ease-out,transform .25s ease-out;
+  font-family:var(--mono);font-size:15px;background:var(--vfd);border:1px solid var(--line2);color:var(--amber);padding:10px 14px;border-radius:4px;white-space:nowrap;box-shadow:0 8px 20px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (orientation:portrait) and (max-height:700px){.stage{width:min(100%,38vh)}.eq{display:none}#app{gap:1.6vh}}
+
+/* Aviso para activar notificaciones */
+.notif{position:fixed;left:14px;right:14px;top:calc(env(safe-area-inset-top) + 74px);z-index:20;display:none;align-items:center;gap:10px;
+  padding:10px 12px;background:var(--bg2);border:1px solid var(--amber);border-radius:6px;font-family:var(--mono);font-size:16px;line-height:1.15;color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.notif.show{display:flex;animation:drop .3s cubic-bezier(.23,1,.32,1)}
+@keyframes drop{from{transform:translateY(-12px);opacity:0}}
+.notif span{flex:1;display:flex;align-items:center;gap:10px}
+.notif span svg{flex:none;color:var(--amber)}
+.notif .go,.upd .go{flex:none;height:40px;padding:0 12px;border-radius:4px;border:1px solid #6b6b6f;background:linear-gradient(180deg,#eeece6,#b9b7b1);color:#1b1b1d;font-size:10px;letter-spacing:.16em}
+.notif .x,.upd .x{flex:none;width:40px;height:40px;display:grid;place-items:center;color:var(--muted)}
+@media (orientation:landscape){.notif{left:auto;right:4vw;width:min(46vw,460px);top:3vh}}
+
+/* Control remoto (TV / TV box) */
+button:focus{outline:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:5px}
+
+/* Aviso de actualización */
+.hr{display:flex;align-items:center;gap:10px}
+.upd{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:21;display:none;align-items:center;gap:10px;
+  padding:10px 12px;background:var(--bg2);border:1px solid var(--teal);border-radius:6px;font-family:var(--mono);font-size:16px;line-height:1.15;color:var(--ink);box-shadow:0 10px 24px rgba(0,0,0,.6)}
+.upd.show{display:flex;animation:drop .3s cubic-bezier(.23,1,.32,1)}
+.upd span{flex:1}
+.upd b{display:block;font-family:var(--label);font-size:10px;letter-spacing:.16em;color:var(--teal);font-weight:normal;margin-bottom:5px}
+.upd .bar2{display:none;height:10px;margin-top:8px;background:repeating-linear-gradient(90deg,#1f3a35 0 7px,transparent 7px 9px)}
+.upd .bar2 i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--teal) 0 7px,transparent 7px 9px);transition:width .2s}
+.upd.busy .bar2{display:block}
+.upd.busy .go,.upd.busy .x{display:none}
+@media (orientation:landscape){.upd{left:50%;right:auto;transform:translateX(-50%);width:min(44vw,430px);top:2vh;bottom:auto}}
+body.has-upd .status{visibility:hidden}
+@media (orientation:landscape){body.has-upd .status{visibility:visible}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+  .marquee.run span{transform:none}
+}
+
+/* ===== Pantallas horizontales (radios de auto, tablets, TV) ===== */
+@media (orientation:landscape){
+  #app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto 1fr auto auto auto;
+    grid-template-areas:"cover head" "cover vfd" "cover gap" "cover ctl" "cover vol" "cover status";
+    column-gap:4vw;row-gap:2.4vh;align-items:start;padding:4.5vh 5vw}
+  header{grid-area:head;max-width:none;justify-content:flex-start}
+  .brand{text-align:left}
+  /* En el auto y la TV no hay a quién compartir: se oculta y quedan 2 teclas amplias */
+  #bShare{display:none}
+  .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage{grid-area:cover;width:auto;height:calc(100vh - 9vh);max-width:46vw;align-self:center}
+  .vfd{grid-area:vfd;max-width:none}
+  .controls{grid-area:ctl;max-width:none}
+  .key{height:72px}
+  .vol{grid-area:vol;max-width:none}
+  .status{grid-area:status;margin:0;max-width:none;text-align:left}
+  .marquee span{font-size:clamp(24px,5vh,40px)}
+  .artist{font-size:clamp(18px,3.6vh,26px)}
+}
+@media (orientation:landscape) and (max-height:480px){
+  .eq{display:none}
+  .key{height:58px}
+  #app{row-gap:1.8vh}
+}
+/* Televisores grandes: agranda textos y botones para verlos desde el sillón */
+@media (orientation:landscape) and (min-width:1400px){
+  header,.vfd,.controls,.vol,.status{zoom:1.5}
+  #intro{zoom:1.5}
+  .notif,.upd{zoom:1.4}
+}
+</style>
+<style>
+/* ===== PRUEBA DE DISEÑO: estilo pulido tipo Apple sobre la base Hi-Fi ===== */
+:root{--ui:'Inter',-apple-system,'Segoe UI',Roboto,sans-serif;--gold:#f3b257}
+html,body{background:#0e0e0e}
+/* --- Entrada --- */
+#intro{background:radial-gradient(110% 60% at 50% 40%,#2b2216 0%,#171615 45%,#0e0e0e 100%);gap:2.6vh}
+.ibrand{gap:6px}
+.ibrand .n,.brand .n{font-family:var(--ui);font-weight:700;letter-spacing:.01em;font-size:clamp(17px,5.3vw,24px);color:#f2efe8}
+.sub{font-family:var(--ui);font-weight:500;font-size:clamp(11px,3.2vw,14px);letter-spacing:.06em;color:rgba(242,239,232,.6);white-space:nowrap}
+.deck2{position:relative;width:min(90vw,400px,46vh * 1.21);border-radius:5.2%/6.3%;overflow:hidden;
+  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 60px rgba(255,170,60,.13)}
+.deck2 .base{display:block;width:100%}
+.reel2{position:absolute;width:15.9%;animation:spin 2.2s linear infinite}
+.reel2.l{left:calc(33.96% - 7.95%);top:calc(57.12% - 9.65%)}
+.reel2.r{left:calc(66.79% - 7.95%);top:calc(57.58% - 9.65%)}
+.vus{display:none}
+.ivfd{width:min(90vw,400px);border-radius:22px;padding:16px 18px;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.ivfd .msg{color:#ffbf63;text-shadow:0 0 10px rgba(255,170,60,.55)}
+.segs{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.segs i{border-radius:99px;background:linear-gradient(90deg,#e8902c,#ffcf7a);box-shadow:0 0 12px rgba(255,170,60,.6);transition:width .25s ease-out}
+.tap{font-family:var(--ui);font-weight:700;font-size:13px;letter-spacing:.2em;color:#f2efe8;padding:15px 34px;border-radius:99px;
+  border:1.5px solid rgba(243,178,87,.75);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));
+  box-shadow:0 0 22px rgba(243,170,70,.28),inset 0 1px 0 rgba(255,255,255,.1)}
+
+/* --- Reproductor --- */
+#app{background:radial-gradient(110% 60% at 50% 30%,#2b2216 0%,#171615 45%,#0e0e0e 100%)}
+#app::before{display:none}
+.brand{display:flex;flex-direction:column;align-items:center;gap:4px}
+.stage{border-radius:24px;border:0;padding:12px;
+  background:radial-gradient(circle at 14px 14px,#8a8780 0 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 14px) 14px,#8a8780 0 2.5px,transparent 3.5px),
+    radial-gradient(circle at 14px calc(100% - 14px),#8a8780 0 2.5px,transparent 3.5px),radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#8a8780 0 2.5px,transparent 3.5px),
+    linear-gradient(160deg,#4a4844,#2a2927 45%,#1e1d1c);
+  box-shadow:0 22px 50px rgba(0,0,0,.6),0 0 60px rgba(255,170,60,.14),inset 0 1px 0 rgba(255,255,255,.18)}
+.sleeve{border-radius:14px;position:relative;box-shadow:0 0 0 2px rgba(255,180,80,.35),0 0 24px rgba(255,170,60,.35)}
+.sleeve::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.12),transparent 40%);pointer-events:none}
+.vfd{border-radius:22px;padding:16px 18px 14px;background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 40px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.08)}
+.vfd .row{position:absolute;right:18px;top:18px;font-family:var(--ui);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--gold)}
+.vfd .row>span:first-child{display:none}
+.marquee{margin-right:96px}
+.marquee span{font-family:var(--ui);font-weight:700;font-size:clamp(17px,5vw,20px);color:var(--gold);text-shadow:none;letter-spacing:.01em}
+.artist{font-family:var(--ui);font-weight:500;font-size:14px;color:rgba(242,239,232,.65);letter-spacing:.03em}
+.eq{height:30px;gap:3px;margin-top:8px}
+.eq b{flex:1;width:auto;border-radius:2px;background:rgba(243,178,87,.25)}
+.eq b:nth-child(-n+12){background:rgba(243,178,87,.25)}
+.playing .eq b,.playing .eq b:nth-child(-n+12){background:linear-gradient(180deg,#ffd08a,#c9822e)}
+@keyframes bar{0%{height:3px}100%{height:calc(var(--h,18px) * 1.5)}}
+.controls{align-items:start}
+.key{height:auto;overflow:visible;border:0;background:none;box-shadow:none;font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.08em;color:rgba(242,239,232,.7);gap:8px}
+.key:active{transform:scale(.96);box-shadow:none}
+.key svg.i{width:56px;height:56px;padding:16px;border-radius:50%;stroke:#d9d6cf;background:radial-gradient(circle at 40% 30%,#3a3937,#1d1c1b);
+  box-shadow:0 8px 18px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+.key.play{background:none;border:0;box-shadow:none;color:rgba(242,239,232,.8)}
+.key.play svg{width:112px;max-width:100%;height:60px;padding:17px 43px;border-radius:99px;fill:#f2efe8;
+  background:radial-gradient(circle at 50% 30%,#3c3a37,#1c1b1a);border:2px solid rgba(243,178,87,.8);
+  box-shadow:0 0 24px rgba(243,170,70,.3),inset 0 1px 0 rgba(255,255,255,.12)}
+.key.play .spin{left:50%;top:9px;margin-left:-38px}
+.key.active svg.i{stroke:var(--gold);box-shadow:0 0 0 2px rgba(243,178,87,.6),0 8px 18px rgba(0,0,0,.5)}
+.vol{flex-direction:column-reverse;gap:8px;max-width:300px}
+.vol label{font-family:var(--ui);font-weight:600;font-size:12px;letter-spacing:.1em;color:rgba(242,239,232,.6)}
+.vol input{width:100%;height:34px}
+.vol input::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,#8a6a3e,var(--gold) var(--p,60%),rgba(255,255,255,.08) var(--p,60%))}
+.vol input::-webkit-slider-thumb{width:30px;height:30px;margin-top:-10px;border:0;background:conic-gradient(from 0deg,#9a9893,#4a4946,#b5b2ac,#3c3b39,#9a9893);box-shadow:0 4px 10px rgba(0,0,0,.6)}
+.status{font-family:var(--ui);font-weight:600;font-size:12.5px;letter-spacing:.06em;color:rgba(242,239,232,.6);padding-top:14px;border-top:1px solid rgba(255,255,255,.08)}
+.status .t{color:var(--gold)}
+.sheet .box{border-radius:22px 22px 0 0;background:#1c1b1a}
+.opts button{border-radius:14px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));font-family:var(--ui);font-weight:600;font-size:16px}
+@media (orientation:landscape){
+  .vfd .row{position:static}
+  .marquee{margin-right:0}
+  .key svg.i{width:60px;height:60px}
+  .vol{flex-direction:row;max-width:none}
+  .deck2{width:min(44vw,56vh * 1.21)}
+  #intro{grid-template-areas:"brand brand" "deck vfd" "deck tap" "deck tap"}
+  .deck2{grid-area:deck}
+  .tap{align-self:start}
+}
+@media (orientation:portrait) and (max-height:700px){.deck2{width:min(80vw,40vh * 1.21)}}
+</style>
+</head>
+<body>
+
+<!-- ========== Encendido: deck de cassette ========== -->
+<section id="intro">
+  <div class="ibrand"><span class="n">RADIO RECUERDOS RETRO</span><span class="sub">EN VIVO · STEREO · 70S 80S 90S</span></div>
+  <div class="deck2" aria-label="Cassette girando">
+    <img class="base" src="deck.png" alt="">
+    <img class="reel2 l" src="reel_l.png" alt="">
+    <img class="reel2 r" src="reel_r.png" alt="">
+  </div>
+  <div class="ivfd">
+    <div class="msg" id="ltxt">REBOBINANDO EL CASETE<b>_</b></div>
+    <div class="segs"><i id="lbar"></i></div>
+  </div>
+  <div class="tap">TOCA PARA ENTRAR</div>
+</section>
+
+<!-- ========== Reproductor ========== -->
+<main id="app">
+  <header>
+    <div class="brand"><span class="n">RADIO RECUERDOS RETRO</span><span class="sub">EN VIVO · STEREO · 70S 80S 90S</span></div>
+  </header>
+
+  <div class="stage">
+    <div class="sleeve"><img id="cover" alt="Carátula del tema que suena"></div>
+  </div>
+
+  <div class="vfd">
+    <div class="row"><span>ONLINE · STEREO</span><span class="live" id="live"><i></i>EN VIVO</span></div>
+    <div class="marquee" id="mq"><span id="title">Radio Recuerdos Retro</span></div>
+    <div class="artist" id="artist">Clásicos de los 80 y 90</div>
+    <div class="eq" id="eq" aria-hidden="true"></div>
+  </div>
+
+  <div class="controls">
+    <button class="key" id="bSleep" aria-label="Temporizador">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>DORMIR
+    </button>
+    <button class="key play" id="bPlay" aria-label="Reproducir">
+      <span class="spin"></span>
+      <svg id="icPlay" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+      <svg id="icPause" viewBox="0 0 24 24" aria-hidden="true" style="display:none"><path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg>
+      <span id="pLbl">PLAY</span>
+    </button>
+    <button class="key" id="bShare" aria-label="Compartir">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.8l7.6-4.4M8.2 13.2l7.6 4.4"/></svg>COMPARTIR
+    </button>
+    <button class="key off" id="bOff" aria-label="Apagar la radio y salir">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg>APAGAR
+    </button>
+  </div>
+
+  <div class="vol">
+    <label for="vol">VOLUMEN</label>
+    <input type="range" id="vol" min="0" max="100" value="60">
+  </div>
+
+  <div class="status" id="status"><span class="t">■ LISTO</span> · <span id="sleepChip"></span>PRESIONA PLAY</div>
+</main>
+
+<div class="sheet" id="sheet">
+  <div class="box">
+    <h3>APAGAR LA RADIO EN…</h3>
+    <div class="opts">
+      <button data-m="15">15 min</button><button data-m="30">30 min</button><button data-m="45">45 min</button>
+      <button data-m="60">1 hora</button><button data-m="90">1½ hora</button><button data-m="0" class="off">Quitar</button>
+    </div>
+    <button class="priv" id="bPriv">Política de privacidad</button>
+  </div>
+</div>
+<div class="upd" id="upd">
+  <span><b id="uT">NUEVA VERSIÓN</b><span id="uM">Hay una actualización</span><span class="bar2"><i id="uBar"></i></span></span>
+  <button class="go" id="uGo">ACTUALIZAR</button>
+  <button class="x" id="uX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="notif" id="notif">
+  <span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>Activa los avisos de la radio</span>
+  <button class="go" id="nGo">ACTIVAR</button>
+  <button class="x" id="nX" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var A = window.Android || null;
+  var $ = function(id){ return document.getElementById(id); };
+  var DEFAULT_COVER = "cover.png"; // logo oficial de la radio
+
+  var state = { playing:false, wants:false, buffering:false, title:"", artist:"", art:"", sleepEnd:0, error:false };
+  var started = false;
+
+  /* ---------- Intro ---------- */
+  var msgs = ["REBOBINANDO EL CASETE","SOPLANDO EL CARTUCHO","SINTONIZANDO LOS 80","CARGANDO LOS 90","¡LISTO PARA SONAR!"];
+  var p = 0, bar = $("lbar"), ltxt = $("ltxt");
+  var it = setInterval(function(){
+    p += 2 + Math.random()*6;
+    if (p > 100) p = 100;
+    bar.style.width = p + "%";
+    ltxt.firstChild.nodeValue = msgs[Math.min(msgs.length-1, Math.floor(p/21))];
+    if (p >= 100) { clearInterval(it); setTimeout(enter, 450); }
+  }, 200);
+  $("intro").addEventListener("click", function(){ p = 100; });
+
+  function enter(){
+    if (started) return;
+    started = true;
+    $("intro").classList.add("out");
+    setTimeout(function(){ $("intro").style.display = "none"; }, 800);
+    if (A) A.play(); // arranca la radio al entrar
+    state.wants = true; render();
+  }
+
+  /* ---------- Ecualizador ---------- */
+  var eq = $("eq");
+  for (var i = 0; i < 40; i++) {
+    var b = document.createElement("b");
+    b.style.setProperty("--h", (6 + Math.random()*14).toFixed(0) + "px");
+    b.style.animationDelay = (-Math.random()).toFixed(2) + "s";
+    b.style.animationDuration = (0.45 + Math.random()*0.6).toFixed(2) + "s";
+    eq.appendChild(b);
+  }
+
+  /* ---------- Carátula ---------- */
+  var cover = $("cover"), curArt = null;
+  cover.src = DEFAULT_COVER;
+  cover.onerror = function(){ cover.src = DEFAULT_COVER; };
+  function setCover(url){
+    var u = url || DEFAULT_COVER;
+    if (u === curArt) return;
+    curArt = u;
+    var img = new Image();
+    img.onload = function(){ cover.classList.add("fade"); setTimeout(function(){ cover.src = u; cover.classList.remove("fade"); }, 250); };
+    img.onerror = function(){ cover.src = DEFAULT_COVER; };
+    img.src = u;
+  }
+
+  /* ---------- Render ---------- */
+  var lastTitle = "";
+  function render(){
+    var app = $("app");
+    app.classList.toggle("playing", !!state.playing);
+    app.classList.toggle("loading-a", !!(state.wants && !state.playing));
+    $("live").classList.toggle("on", !!state.playing);
+    $("icPlay").style.display = state.wants ? "none" : "block";
+    $("icPause").style.display = state.wants ? "block" : "none";
+    $("pLbl").textContent = state.wants ? "PAUSA" : "PLAY";
+    $("bPlay").setAttribute("aria-label", state.wants ? "Pausar" : "Reproducir");
+
+    var t = state.title || "Radio Recuerdos Retro";
+    if (t !== lastTitle) {
+      lastTitle = t;
+      var mq = $("mq"), sp = $("title");
+      sp.textContent = t;
+      mq.classList.remove("run");
+      requestAnimationFrame(function(){
+        if (sp.scrollWidth > mq.clientWidth) {
+          var sep = "   ·   ";
+          sp.textContent = t + sep + t + sep;            // dos copias: el texto corre sin quedar en blanco
+          mq.style.setProperty("--d", Math.max(9, t.length * 0.45) + "s");
+          mq.classList.add("run");
+        }
+      });
+    }
+    $("artist").textContent = state.artist || "Clásicos de los 80 y 90";
+    setCover(state.art);
+
+    var st = $("status");
+    st.classList.toggle("err", !!state.error && !state.playing);
+    var left = sleepLeft();
+    var chip = left ? '<span class="chip">⏾ ' + left + '</span> · ' : '';
+    var html;
+    if (state.playing) html = '<span class="t">● AL AIRE</span> · ' + chip + 'ALTA FIDELIDAD';
+    else if (state.wants && state.error) html = '<span class="t blinky">▲ SIN SEÑAL</span> · REINTENTANDO…';
+    else if (state.wants) html = '<span class="t blinky">◌ SINTONIZANDO…</span>';
+    else html = '<span class="t">■ PAUSA</span> · ' + chip + 'PRESIONA PLAY';
+    st.innerHTML = html;
+    $("bSleep").classList.toggle("active", !!left);
+  }
+
+  function sleepLeft(){
+    if (!state.sleepEnd) return "";
+    var ms = state.sleepEnd - Date.now();
+    if (ms <= 0) return "";
+    var m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  setInterval(function(){ if (state.sleepEnd) render(); }, 1000);
+
+  /* Llamado desde la app nativa */
+  window.onState = function(s){
+    for (var k in s) state[k] = s[k];
+    render();
+  };
+  window.onVolume = function(v){
+    var x = Math.round(v*100);
+    $("vol").value = x; $("vol").style.setProperty("--p", x + "%");
+  };
+
+  /* ---------- Botones ---------- */
+  $("bPlay").addEventListener("click", function(){
+    if (navigator.vibrate) navigator.vibrate(15);
+    state.wants = !state.wants; render();
+    if (A) A.toggle();
+  });
+  var vol = $("vol");
+  vol.addEventListener("input", function(){
+    vol.style.setProperty("--p", vol.value + "%");
+    if (A) A.setVolume(vol.value / 100);
+  });
+  $("bShare").addEventListener("click", function(){
+    var txt = state.title && state.title !== "Radio Recuerdos Retro"
+      ? "🎶 Estoy escuchando \"" + state.title + "\"" + (state.artist ? " de " + state.artist : "") + " en Radio Recuerdos Retro 📻✨"
+      : "📻✨ Escuchando Radio Recuerdos Retro: clásicos de los 80 y 90.";
+    if (A && A.shareNow) A.shareNow(); else if (A) A.share(txt);
+  });
+  if (A && A.isTv && A.isTv()) document.body.classList.add("tv");
+  $("bOff").addEventListener("click", function(){ if (A && A.exit) A.exit(); });
+  if ($("bWeb")) $("bWeb").addEventListener("click", function(){ if (A && A.openWeb) A.openWeb(); });
+  var sheet = $("sheet");
+  $("bSleep").addEventListener("click", function(e){
+    sheet.classList.add("show");
+    if (e.detail === 0) setTimeout(function(){ sheet.querySelector(".opts button").focus(); }, 50); // abierto con el control
+  });
+  $("bPriv").addEventListener("click", function(){
+    if (A && A.openPrivacy) A.openPrivacy(); else window.open("https://recuerdosretro.com/privacidad/", "_blank");
+  });
+  sheet.addEventListener("click", function(e){ if (e.target === sheet) sheet.classList.remove("show"); });
+  Array.prototype.forEach.call(document.querySelectorAll(".opts button"), function(btn){
+    btn.addEventListener("click", function(){
+      var m = parseInt(btn.getAttribute("data-m"), 10);
+      if (A) A.sleep(m);
+      state.sleepEnd = m ? Date.now() + m*60000 : 0;
+      sheet.classList.remove("show");
+      toast(m ? "LA RADIO SE APAGA EN " + (m >= 60 ? (m/60).toString().replace(".5","½") + " H" : m + " MIN") : "TEMPORIZADOR QUITADO");
+      render();
+    });
+  });
+
+  var tt;
+  function toast(msg){
+    var t = $("toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(tt); tt = setTimeout(function(){ t.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- Control remoto: flechas para moverse, OK para elegir ---------- */
+  function focusables(){
+    var root = sheet.classList.contains("show") ? sheet : $("app").parentNode;
+    return Array.prototype.filter.call(root.querySelectorAll("button,input"), function(el){
+      if (el.closest("#intro")) return false;
+      if (!sheet.classList.contains("show") && el.closest("#sheet")) return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+  }
+  /* El título siempre cabe en su espacio (radios de auto con barra lateral fija) */
+  function fitBrand(){
+    var n = document.querySelector(".brand .n"); if (!n) return;
+    n.style.fontSize = "";
+    var box = n.parentNode.clientWidth, fs = parseFloat(getComputedStyle(n).fontSize);
+    if (!box) return;
+    while (n.getBoundingClientRect().width > box && fs > 9) { fs -= 0.5; n.style.fontSize = fs + "px"; }
+  }
+  window.addEventListener("resize", fitBrand);
+  window.addEventListener("orientationchange", function(){ setTimeout(fitBrand, 200); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBrand);
+  fitBrand();
+
+  var DIRS = {ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0]};
+  document.addEventListener("keydown", function(e){
+    if (!started && (e.key === "Enter" || e.key === " ")) { p = 100; return; }
+    var d = DIRS[e.key];
+    if (!d) return;
+    var a = document.activeElement;
+    if (a && a.type === "range" && d[0] !== 0) return; // izquierda/derecha mueven el volumen
+    var list = focusables();
+    if (!list.length) return;
+    e.preventDefault();
+    if (!a || list.indexOf(a) < 0) { (sheet.classList.contains("show") ? list[0] : $("bPlay")).focus(); return; }
+    var ra = a.getBoundingClientRect(), ax = ra.left + ra.width/2, ay = ra.top + ra.height/2, best = null, bs = 1e9;
+    list.forEach(function(el){
+      if (el === a) return;
+      var r = el.getBoundingClientRect(), x = r.left + r.width/2 - ax, y = r.top + r.height/2 - ay;
+      var along = x*d[0] + y*d[1];
+      if (along <= 4) return;
+      var sc = along + (Math.abs(x*d[1]) + Math.abs(y*d[0])) * 2;
+      if (sc < bs) { bs = sc; best = el; }
+    });
+    if (best) best.focus();
+  });
+
+  /* ---------- Aviso de actualización (solo si hay versión nueva) ---------- */
+  var hasUpdate = false;
+  window.onUpdate = function(show){ hasUpdate = !!show; showUpd(); };
+  function showUpd(){ var on = hasUpdate && started; $("upd").classList.toggle("show", on); document.body.classList.toggle("has-upd", on); }
+  $("uGo").addEventListener("click", function(){ if (A && A.update) A.update(); });
+  window.onUpdState = function(st, pct){
+    var u = $("upd");
+    hasUpdate = true; showUpd();
+    u.classList.toggle("busy", st === "progress" || st === "installing");
+    $("uBar").style.width = (pct || 0) + "%";
+    if (st === "progress") { $("uT").textContent = "DESCARGANDO " + pct + "%"; $("uM").textContent = "La radio sigue sonando"; }
+    else if (st === "installing" || st === "ready") { $("uT").textContent = "LISTO PARA INSTALAR"; $("uM").textContent = "Confirma en la ventana de Android"; u.classList.remove("busy"); $("uGo").textContent = "INSTALAR"; }
+    else if (st === "permission") { $("uT").textContent = "UN PASO MÁS"; $("uM").textContent = "Activa \"Permitir\" y vuelve aquí"; $("uGo").textContent = "INSTALAR"; }
+    else if (st === "error") { $("uT").textContent = "NO SE PUDO DESCARGAR"; $("uM").textContent = "Revisa tu conexión"; $("uGo").textContent = "REINTENTAR"; }
+  };
+  $("uX").addEventListener("click", function(){ hasUpdate = false; showUpd(); if (A && A.dismissUpdate) A.dismissUpdate(); });
+  setInterval(showUpd, 1500);
+  window.toastMsg = function(m){ toast(m); };
+
+  /* ---------- Aviso de notificaciones desactivadas ---------- */
+  var notifOn = true, notifHidden = false;
+  window.onNotif = function(on){ notifOn = !!on; showNotif(); };
+  function showNotif(){
+    var hide = notifOn || notifHidden || !started;
+    $("notif").classList.toggle("show", !hide);
+  }
+  $("nGo").addEventListener("click", function(){ if (A) A.openNotifSettings(); });
+  $("nX").addEventListener("click", function(){ notifHidden = true; showNotif(); });
+  setInterval(showNotif, 1500);
+
+  render();
+  if (A) A.refresh();
+})();
+</script>
+</body>
+</html>

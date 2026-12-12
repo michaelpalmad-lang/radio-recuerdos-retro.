@@ -1,0 +1,37 @@
+name: Prueba de diseño (app aparte)
+
+# Se ejecuta al subir cambios a la rama diseno-prueba. Genera "RRR Prueba",
+# que se instala al lado de la app normal, y la deja en una pre-versión de GitHub.
+on:
+  push:
+    branches: [diseno-prueba]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Compilar
+        env:
+          FIRMA_CLAVE: ${{ secrets.FIRMA_CLAVE }}
+        run: gradle assemblePruebaRelease --no-daemon -Pbuild=${{ github.run_number }}
+      - name: Renombrar
+        run: cp app/build/outputs/apk/prueba/release/app-prueba-release.apk rrr-prueba.apk
+      - name: Publicar pre-versión
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: prueba-diseno
+          name: Prueba de diseño (no es una actualización)
+          prerelease: true
+          make_latest: false
+          files: rrr-prueba.apk
