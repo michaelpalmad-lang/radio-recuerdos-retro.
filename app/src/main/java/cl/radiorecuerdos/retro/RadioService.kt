@@ -16,6 +16,9 @@ import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
+import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import androidx.media3.session.CommandButton
 import androidx.media3.session.MediaSession
@@ -107,6 +110,11 @@ class RadioService : MediaSessionService() {
             )
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
+            // Si la señal se corta, el reproductor reintenta solo y sin detenerse (queda "cargando"),
+            // así el servicio no sale del primer plano y Android no lo congela ni lo cierra.
+            .setMediaSourceFactory(
+                DefaultMediaSourceFactory(this).setLoadErrorHandlingPolicy(RetryForever())
+            )
             .build()
         exo.setMediaItem(buildItem())
 
@@ -181,7 +189,19 @@ class RadioService : MediaSessionService() {
             )
         )
 
+        // Aunque la reproducción falle o se pause, el servicio sigue en primer plano 10 minutos:
+        // da tiempo a reconectar sin que el sistema (Motorola, Xiaomi, Samsung…) lo duerma.
+        setForegroundServiceTimeoutMs(10 * 60_000L)
+
         main.post(poller)
+    }
+
+    /** Reintentos sin límite para una radio en vivo: cada 1, 2, 3… hasta 5 segundos. */
+    private class RetryForever : DefaultLoadErrorHandlingPolicy() {
+        override fun getRetryDelayMsFor(info: LoadErrorHandlingPolicy.LoadErrorInfo): Long =
+            minOf(info.errorCount * 1_000L, 5_000L)
+
+        override fun getMinimumLoadableRetryCount(dataType: Int): Int = Int.MAX_VALUE
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
