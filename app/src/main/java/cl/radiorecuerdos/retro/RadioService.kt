@@ -95,8 +95,29 @@ class RadioService : MediaSessionService() {
         }
     }
 
+    private var lastBeat = 0L
+
+    private fun pwrReason(r: Int) = when (r) {
+        Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST -> "usuario/notificación"
+        Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS -> "OTRA APP TOMÓ EL AUDIO"
+        Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY -> "se desconectaron audífonos/Bluetooth"
+        Player.PLAY_WHEN_READY_CHANGE_REASON_REMOTE -> "control remoto"
+        Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM -> "fin del stream"
+        else -> "motivo $r"
+    }
+
+    private fun stateName(st: Int) = when (st) {
+        Player.STATE_IDLE -> "detenido"
+        Player.STATE_BUFFERING -> "cargando"
+        Player.STATE_READY -> "listo"
+        Player.STATE_ENDED -> "terminado"
+        else -> "$st"
+    }
+
     override fun onCreate() {
         super.onCreate()
+        Diag.init(this)
+        Diag.log("servicio de radio creado")
         defaultArt = try {
             resources.openRawResource(R.drawable.cover_default).use { it.readBytes() }
         } catch (e: Exception) { null }
@@ -127,16 +148,23 @@ class RadioService : MediaSessionService() {
             }
 
             override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                Diag.log((if (playWhenReady) "PLAY" else "PAUSA") + " · " + pwrReason(reason))
                 if (!playWhenReady) pausedAt = SystemClock.elapsedRealtime()
                 else pollNow()
                 logListen(playWhenReady)
             }
 
+            override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+                if (reason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) Diag.log("audio suprimido · motivo $reason")
+            }
+
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                Diag.log(if (isPlaying) "sonando" else "sin sonido (estado ${stateName(exo.playbackState)})")
                 if (isPlaying) retries = 0
             }
 
             override fun onPlaybackStateChanged(state: Int) {
+                Diag.log("estado: " + stateName(state))
                 main.removeCallbacks(stallCheck)
                 when (state) {
                     // El servidor cerró la conexión sin error (común en datos móviles): volver a conectar.
@@ -148,6 +176,7 @@ class RadioService : MediaSessionService() {
             }
 
             override fun onPlayerError(error: PlaybackException) {
+                Diag.log("ERROR: ${error.errorCodeName} · ${error.cause?.javaClass?.simpleName ?: ""} ${error.cause?.message?.take(120) ?: ""}")
                 // Si se corta la señal, reintenta mientras el usuario quiera escuchar
                 // (cada vez con un poco más de espera, hasta 30 s entre intentos).
                 if (exo.playWhenReady) reconnect()
@@ -209,10 +238,12 @@ class RadioService : MediaSessionService() {
     // ---------- Reconexión automática ----------
 
     private val stallCheck = Runnable {
+        Diag.log("cargando más de 15 s: reconectar")
         if (exo.playWhenReady && exo.playbackState == Player.STATE_BUFFERING) reconnect()
     }
 
     private fun reconnect() {
+        Diag.log("reconectando (intento ${retries + 1})")
         val wait = minOf(3_000L * (retries + 1), 30_000L)
         retries++
         main.postDelayed({
@@ -224,10 +255,12 @@ class RadioService : MediaSessionService() {
     }
 
     override fun onTaskRemoved(rootIntent: Intent?) {
+        Diag.log("app quitada de recientes (sonando=${exo.playWhenReady})")
         if (!exo.playWhenReady || exo.mediaItemCount == 0) stopSelf()
     }
 
     override fun onDestroy() {
+        Diag.log("servicio de radio cerrado")
         logListen(false)
         main.removeCallbacksAndMessages(null)
         io.shutdownNow()
@@ -276,6 +309,7 @@ class RadioService : MediaSessionService() {
         ): ListenableFuture<SessionResult> {
             when (customCommand.customAction) {
                 ACT_STOP -> {
+                    Diag.log("DETENER (botón)")
                     cancelSleep()
                     exo.pause()
                     exo.stop()
@@ -289,6 +323,7 @@ class RadioService : MediaSessionService() {
     // ---------- Temporizador de apagado ----------
 
     private val sleepTask = Runnable {
+        Diag.log("temporizador DORMIR apagó la radio")
         sleepEnd = 0
         exo.pause()
         refreshItem()
@@ -386,6 +421,11 @@ class RadioService : MediaSessionService() {
 
     private val poller = object : Runnable {
         override fun run() {
+            val now = SystemClock.elapsedRealtime()
+            if (exo.isPlaying && now - lastBeat > 300_000L) {
+                lastBeat = now
+                Diag.log("sigue sonando ✓")
+            }
             pollNow()
             main.postDelayed(this, if (exo.playWhenReady) 10_000L else 30_000L)
         }

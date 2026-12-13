@@ -70,6 +70,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Diag.init(this)
         audio = getSystemService(AUDIO_SERVICE) as AudioManager
         volumeControlStream = AudioManager.STREAM_MUSIC
 
@@ -437,6 +438,14 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun pause() = runOnUiThread { controller?.pause() }
+
+        /** Envía el registro de diagnóstico (por WhatsApp u otra app) */
+        @JavascriptInterface
+        fun shareLog() = runOnUiThread {
+            val txt = "Diagnóstico Radio Recuerdos Retro\n\n" + Diag.read()
+            val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, txt)
+            startActivity(Intent.createChooser(i, "Enviar diagnóstico"))
+        }
 
         @JavascriptInterface
         fun toggle() = runOnUiThread {

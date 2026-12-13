@@ -362,6 +362,7 @@ html,body{background:#0e0e0e}
       <button data-m="60">1 hora</button><button data-m="90">1½ hora</button><button data-m="0" class="off">Quitar</button>
     </div>
     <button class="priv" id="bPriv">Política de privacidad</button>
+    <button class="priv" id="bDiag" style="display:none">Enviar diagnóstico</button>
   </div>
 </div>
 <div class="upd" id="upd">
@@ -517,6 +518,7 @@ html,body{background:#0e0e0e}
     sheet.classList.add("show");
     if (e.detail === 0) setTimeout(function(){ sheet.querySelector(".opts button").focus(); }, 50); // abierto con el control
   });
+  if (A && A.shareLog) { $("bDiag").style.display = ""; $("bDiag").addEventListener("click", function(){ A.shareLog(); }); }
   $("bPriv").addEventListener("click", function(){
     if (A && A.openPrivacy) A.openPrivacy(); else window.open("https://recuerdosretro.com/privacidad/", "_blank");
   });
